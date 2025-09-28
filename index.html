@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>لوحة التحكم - خدماتي</title>
+  <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-database-compat.js"></script>
+  <style>
+    body {
+      font-family: "Tahoma", sans-serif;
+      background: #f4f6f9;
+      padding: 20px;
+      direction: rtl;
+    }
+    h2 { color: #333; }
+    form {
+      background: white;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+    }
+    label { display: block; margin-top: 10px; }
+    input, select, textarea {
+      width: 100%; padding: 8px; margin-top: 5px;
+      border: 1px solid #ccc; border-radius: 6px;
+    }
+    button {
+      margin-top: 15px;
+      padding: 10px 15px;
+      background: #4CAF50; color: white;
+      border: none; border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover { background: #45a049; }
+    .service {
+      background: #fff; padding: 10px; margin: 10px 0;
+      border-radius: 6px; border: 1px solid #ddd;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>📌 إضافة خدمة جديدة</h2>
+  <form id="serviceForm">
+    <label>📂 التصنيف (مثال: انستغرام، تيك توك...)</label>
+    <input type="text" id="category" required>
+
+    <label>🆔 رقم الخدمة (ID من موقع API)</label>
+    <input type="text" id="serviceId" required>
+
+    <label>🧞‍♂️ اسم الخدمة</label>
+    <input type="text" id="name" required>
+
+    <label>📖 وصف الخدمة</label>
+    <textarea id="description" required></textarea>
+
+    <label>💰 السعر لكل 1000</label>
+    <input type="number" id="price" required>
+
+    <label>🪫 أقل طلب</label>
+    <input type="number" id="min" required>
+
+    <label>🔋 أكبر طلب</label>
+    <input type="number" id="max" required>
+
+    <button type="submit">💾 حفظ الخدمة</button>
+  </form>
+
+  <h2>📋 قائمة الخدمات</h2>
+  <div id="servicesList"></div>
+
+  <script>
+    // 🔹 إعداد Firebase (عوض القيم بديالك)
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      databaseURL: "https://YOUR_PROJECT_ID.firebaseio.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT_ID.appspot.com",
+      messagingSenderId: "SENDER_ID",
+      appId: "APP_ID"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    // 📌 حفظ خدمة جديدة
+    document.getElementById("serviceForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+
+      const category = document.getElementById("category").value;
+      const id = document.getElementById("serviceId").value;
+      const name = document.getElementById("name").value;
+      const description = document.getElementById("description").value;
+      const price = document.getElementById("price").value;
+      const min = document.getElementById("min").value;
+      const max = document.getElementById("max").value;
+
+      db.ref("services/" + category + "/" + id).set({
+        name, description, price, min, max
+      });
+
+      alert("✅ تم حفظ الخدمة بنجاح");
+      document.getElementById("serviceForm").reset();
+    });
+
+    // 📌 عرض جميع الخدمات
+    const servicesList = document.getElementById("servicesList");
+    db.ref("services").on("value", snapshot => {
+      servicesList.innerHTML = "";
+      snapshot.forEach(catSnap => {
+        const cat = catSnap.key;
+        catSnap.forEach(serviceSnap => {
+          const service = serviceSnap.val();
+          servicesList.innerHTML += `
+            <div class="service">
+              <b>📂 التصنيف:</b> ${cat}<br>
+              <b>🆔 ID:</b> ${serviceSnap.key}<br>
+              <b>🧞‍♂️ اسم:</b> ${service.name}<br>
+              <b>💰 السعر:</b> ${service.price}<br>
+              <b>🪫 أقل طلب:</b> ${service.min}<br>
+              <b>🔋 أكبر طلب:</b> ${service.max}<br>
+              <b>📖 الوصف:</b> ${service.description}
+            </div>
+          `;
+        });
+      });
+    });
+  </script>
+
+</body>
+</html>
